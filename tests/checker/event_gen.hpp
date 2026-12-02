@@ -32,7 +32,7 @@ namespace ob::check {
         for (int i = 0; i < cfg.stocks; ++i) weights[i] = 1.0 / std::pow(i + 1, cfg.zipf);
         std::discrete_distribution<int> pick_stock(weights.begin(), weights.end());
 
-        struct Live { uint64_t id; Price price; Side side; };
+        struct Live { uint64_t id; Price price; Side side; uint32_t created; };
         struct StockState { Price mid = 100 * 10000; std::vector<Live> live; };
         std::vector<StockState> st(cfg.stocks);
 
@@ -62,25 +62,25 @@ namespace ob::check {
                 const Price px = side == Side::BUY ? s.mid - std::min(off, s.mid - tick) : s.mid + off;
                 const uint64_t id = next_id++;
                 out.push_back({ts, id, px, qty(), stock, EventType::ADD, side});
-                s.live.push_back({id, px, side});
+                s.live.push_back({id, px, side, uint32_t(out.size())});
             } else if (!must_delete && r < 0.65) { // aggressive order through the mid
                 const Side side = unit(rng) < 0.5 ? Side::BUY : Side::SELL;
                 const Price off = tick * Price(depth(rng));
                 const Price px = side == Side::BUY ? s.mid + off : s.mid - std::min(off, s.mid - tick);
                 const uint64_t id = next_id++;
                 out.push_back({ts, id, px, qty() * 3, stock, EventType::INCOMING, side});
-                s.live.push_back({id, px, side}); // remainder may rest
+                s.live.push_back({id, px, side, uint32_t(out.size())}); // remainder may rest
             } else if (s.live.empty()) {
                 continue;
             } else if (!must_delete && r < 0.85) { // partial cancel
                 const Live& o = s.live[rng() % s.live.size()];
-                out.push_back({ts, o.id, o.price, uint32_t(1 + rng() % 200), stock, EventType::CANCEL, o.side});
+                out.push_back({ts, o.id, o.price, uint32_t(1 + rng() % 200), stock, EventType::CANCEL, o.side, o.created});
             } else { // delete (orders already filled by the engine are simply ignored)
                 const size_t k = rng() % s.live.size();
                 const Live o = s.live[k];
                 s.live[k] = s.live.back();
                 s.live.pop_back();
-                out.push_back({ts, o.id, o.price, 0, stock, EventType::DELETE, o.side});
+                out.push_back({ts, o.id, o.price, 0, stock, EventType::DELETE, o.side, o.created});
             }
         }
         return out;

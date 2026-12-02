@@ -34,5 +34,6 @@ namespace ob {
         uint16_t stock;         // ITCH stock locate code
         EventType type;
         Side side;
+        uint32_t ref = 0;       // Cancel/delete: index of the event that created the order + 1 | 0: none
     };
 }

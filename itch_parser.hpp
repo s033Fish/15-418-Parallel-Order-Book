@@ -80,7 +80,7 @@ namespace ob::itch {
             void finish() { flush(); }
 
         private:
-            struct Order {Side side; Price price; uint32_t remaining; };
+            struct Order {Side side; Price price; uint32_t remaining; uint32_t created; };
 
             // Executions being collected into one incoming order
             struct Pending {
@@ -94,15 +94,16 @@ namespace ob::itch {
 
             void on_add(uint16_t stock, uint64_t ts, uint64_t ref, Side side, uint32_t shares, Price price) {
                 const bool through = side == Side::BUY ? price >= pending_.worst : price <= pending_.worst;
+                uint32_t created;
                 if (pending_.active && pending_.stock == stock && pending_.ts == ts && pending_.side == side && through) {
                     // unfilled remainder of the aggressor
-                    sink_({ts, ref, price, pending_.qty + shares, stock, EventType::INCOMING, side});
+                    created = emit({ts, ref, price, pending_.qty + shares, stock, EventType::INCOMING, side});
                     pending_.active = false;
                 } else {
                     flush();
-                    sink_({ts, ref, price, shares, stock, EventType::ADD, side});
+                    created = emit({ts, ref, price, shares, stock, EventType::ADD, side});
                 }
-                orders_[ref] = {side, price, shares};
+                orders_[ref] = {side, price, shares, created};
             }
 
             void on_exec(uint16_t stock, uint64_t ts, uint64_t ref, uint32_t shares, Price price, bool has_price) {
@@ -130,7 +131,7 @@ namespace ob::itch {
                 if (it == orders_.end()) return;
                 Order& o = it->second;
                 const bool whole = shares >= o.remaining;
-                sink_({ts, ref, o.price, whole ? 0 : shares, stock, whole ? EventType::DELETE : EventType::CANCEL, o.side});
+                emit({ts, ref, o.price, whole ? 0 : shares, stock, whole ? EventType::DELETE : EventType::CANCEL, o.side, o.created});
                 if (whole) orders_.erase(it);
                 else o.remaining -= shares;
             }
@@ -141,16 +142,22 @@ namespace ob::itch {
                 if (it == orders_.end()) return;
                 const Order old = it->second;
                 orders_.erase(it);
-                orders_[new_ref] = {old.side, price, shares};
-                sink_({ts, old_ref, old.price, 0, stock, EventType::DELETE, old.side});
-                sink_({ts, new_ref, price, shares, stock, EventType::ADD, old.side});
+                emit({ts, old_ref, old.price, 0, stock, EventType::DELETE, old.side, old.created});
+                const uint32_t created = emit({ts, new_ref, price, shares, stock, EventType::ADD, old.side});
+                orders_[new_ref] = {old.side, price, shares, created};
             }
 
             // Helf executions with no resting remainder
             void flush() {
                 if (!pending_.active) return;
-                sink_({pending_.ts, syntheticIdBit | ++next_id_, pending_.worst, pending_.qty, pending_.stock, EventType::INCOMING, pending_.side});
+                emit({pending_.ts, syntheticIdBit | ++next_id_, pending_.worst, pending_.qty, pending_.stock, EventType::INCOMING, pending_.side});
                 pending_.active = false;
+            }
+
+            // Returns the emitted event's index + 1, used as Event::ref by later cancels/deletes
+            uint32_t emit(const Event& e) {
+                sink_(e);
+                return uint32_t(++emitted_);
             }
 
             std::unordered_set<std::string> wanted_;
@@ -159,6 +166,7 @@ namespace ob::itch {
             std::unordered_map<uint64_t, Order> orders_;
             Pending pending_;
             uint64_t next_id_ = 0;
+            uint64_t emitted_ = 0;
     };
 
     // Stream a .gz ITCH file through the parser

@@ -252,10 +252,23 @@ int main(int argc, char** argv) {
 
     print_table(rows, events.size());
 
+    bool header = false;
+    for (const Row& r : rows) {
+        if (!r.has_stats || r.stats.phases.empty()) continue;
+        if (!header) { std::printf("\nphase breakdown (median over reps):\n"); header = true; }
+        std::printf("  %-10s  %-14s %4d ", rule_name(r.rule), r.engine.c_str(), r.threads);
+        for (const auto& [name, v] : r.stats.phases) {
+            if (name.size() > 2 && name.compare(name.size() - 2, 2, "_s") == 0) std::printf("  %s %.4f", name.substr(0, name.size() - 2).c_str(), v);
+            else if (name.size() > 4 && name.compare(name.size() - 4, 4, "_pct") == 0) std::printf("  %s %.1f%%", name.substr(0, name.size() - 4).c_str(), v);
+            else std::printf("  %s %g", name.c_str(), v);
+        }
+        std::printf("\n");
+    }
+
     if (!opt.csv.empty()) {
         FILE* f = std::fopen(opt.csv.c_str(), "w");
         if (!f) { std::fprintf(stderr, "cannot create %s\n", opt.csv.c_str()); return 1; }
-        std::fprintf(f, "host,input,events,stocks,rule,engine,threads,warmup,reps,median_s,min_s,mean_s,stddev_s,mevents_per_s,speedup,efficiency,trades,check,samples_s\n");
+        std::fprintf(f, "host,input,events,stocks,rule,engine,threads,warmup,reps,median_s,min_s,mean_s,stddev_s,mevents_per_s,speedup,efficiency,trades,check,samples_s,phases\n");
         const std::string host = hostname();
         for (const Row& r : rows) {
             std::fprintf(f, "%s,\"%s\",%zu,%zu,%s,%s,%d,%d,%d,", host.c_str(), input.c_str(), events.size(), stocks.size(),
@@ -268,6 +281,8 @@ int main(int argc, char** argv) {
             }
             std::fprintf(f, "%llu,%s,\"", (unsigned long long)r.trades, r.check.c_str());
             for (size_t i = 0; i < r.stats.samples.size(); ++i) std::fprintf(f, "%s%.6f", i ? ";" : "", r.stats.samples[i]);
+            std::fprintf(f, "\",\"");
+            for (size_t i = 0; i < r.stats.phases.size(); ++i) std::fprintf(f, "%s%s=%.6f", i ? ";" : "", r.stats.phases[i].first.c_str(), r.stats.phases[i].second);
             std::fprintf(f, "\"\n");
         }
         std::fclose(f);

@@ -10,6 +10,7 @@
 
 #include "engine_api.hpp"
 #include "parallel/across-stock-engine.hpp"
+#include "parallel/within-stock-engine.hpp"
 
 #include <functional>
 #include <memory>
@@ -55,7 +56,34 @@ namespace ob::check {
             std::string name_;
     };
 
-    using EngineFactory =std::function<std::unique_ptr<MatchingEngine>(MatchRule)>;
+    // Within-stock parallel engine (parallel/within-stock-engine.hpp)
+    class WithinStockAdapter : public MatchingEngine {
+        public:
+            explicit WithinStockAdapter(MatchRule rule) : engine_(rule) {}
+
+            std::string name() const override { return "within-stock"; }
+
+            void run(const std::vector<Event>& events, int threads, std::vector<Trade>& out) override {
+                engine_.run(events, threads, out);
+            }
+
+            BookState book_state(uint16_t stock) override {
+                const OrderBook* b = engine_.book(stock);
+                return b ? snapshot(*b) : BookState{};
+            }
+
+            std::vector<std::pair<std::string, double>> phases() const override {
+                const auto& p = engine_.profile();
+                return {{"partition_s", p.partition_s}, {"filter_s", p.filter_s}, {"match_s", p.match_s},
+                        {"merge_s", p.merge_s}, {"critical_stock_s", p.critical_stock_s},
+                        {"kept_pct", p.kept_pct}, {"revived", double(p.revived)}};
+            }
+
+        private:
+            WithinStockEngine engine_;
+    };
+
+    using EngineFactory = std::function<std::unique_ptr<MatchingEngine>(MatchRule)>;
 
     struct EngineEntry {
         std::string name;
@@ -68,6 +96,7 @@ namespace ob::check {
             {"stock-static", [](MatchRule r) { return std::make_unique<AcrossStockAdapter>(r, Schedule::STATIC, "stock-static"); }},
             {"stock-dynamic", [](MatchRule r) { return std::make_unique<AcrossStockAdapter>(r, Schedule::DYNAMIC, "stock-dynamic"); }},
             {"stock-semi", [](MatchRule r) { return std::make_unique<AcrossStockAdapter>(r, Schedule::SEMI_STATIC, "stock-semi"); }},
+            {"within-stock", [](MatchRule r) { return std::make_unique<WithinStockAdapter>(r); }},
         };
         return engines;
     }

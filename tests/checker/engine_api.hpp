@@ -7,6 +7,7 @@
 
 #include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace ob::check {
@@ -40,6 +41,9 @@ namespace ob::check {
 
             // Final book of one stock, called after run()
             virtual BookState book_state(uint16_t stock) = 0;
+
+            // Optional per-run breakdown of the last run(): names ending in _s are seconds, _pct percent
+            virtual std::vector<std::pair<std::string, double>> phases() const { return {}; }
     };
 
     // Snapshot helper for engines built on ob::OrderBook

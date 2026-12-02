@@ -64,6 +64,18 @@ namespace ob {
                 return it == asks_.end() ? 0 : it->second.total;
             }
 
+            // Best price on one side. False if that side is empty
+            bool best(Side side, Price& price) const {
+                if (side == Side::BUY) {
+                    if (bids_.empty()) return false;
+                    price = bids_.begin()->first;
+                    return true;
+                }
+                if (asks_.empty()) return false;
+                price = asks_.begin()->first;
+                return true;
+            }
+
             // Price levels on one side
             std::vector<Price> prices(Side side) const {
                 std::vector<Price> out;

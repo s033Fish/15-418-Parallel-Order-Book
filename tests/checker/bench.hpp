@@ -9,12 +9,15 @@
 #include <chrono>
 #include <cmath>
 #include <numeric>
+#include <string>
+#include <utility>
 #include <vector>
 
 namespace ob::check {
     struct Stats {
         double min = 0, median = 0, mean = 0, stddev = 0;
         std::vector<double> samples;
+        std::vector<std::pair<std::string, double>> phases; // median of each phase over the reps
     };
 
     inline Stats summarize(std::vector<double> s) {
@@ -35,6 +38,7 @@ namespace ob::check {
     template <class Make>
     Stats benchmark(Make make, const std::vector<Event>& events, int threads, int warmup, int reps) {
         std::vector<double> samples;
+        std::vector<std::pair<std::string, std::vector<double>>> phase_samples;
         volatile size_t sink = 0; // keep the result observable
 
         for (int i = 0; i < warmup + reps; ++i) {
@@ -48,8 +52,15 @@ namespace ob::check {
             const auto t1 = std::chrono::steady_clock::now();
 
             sink = sink + out.size();
-            if (i >= warmup) samples.push_back(std::chrono::duration<double>(t1 - t0).count());
+            if (i < warmup) continue;
+            samples.push_back(std::chrono::duration<double>(t1 - t0).count());
+            const auto ph = eng->phases();
+            if (phase_samples.empty()) for (const auto& [name, v] : ph) phase_samples.push_back({name, {}});
+            for (size_t k = 0; k < ph.size() && k < phase_samples.size(); ++k) phase_samples[k].second.push_back(ph[k].second);
         }
-        return summarize(samples);
+
+        Stats st = summarize(samples);
+        for (auto& [name, v] : phase_samples) st.phases.push_back({name, summarize(v).median});
+        return st;
     }
 }

@@ -136,6 +136,29 @@ Area for improvement:
 - Event count is a crude cost estimate
 - The busiest stock caps speedup at about 1 / (its share of events)
 
+## Within-Stock Parallel Engine
+
+`parallel/within-stock-engine.hpp`. Most orders are added and later deleted without ever trading. If no opposite order that arrives during an order's lifetime could reach its price, the order can't affect any trade, so its add, cancels and delete are skipped by the sequential matcher. All threads make that decision in parallel, even for a single stock, so only the remaining events are matched one at a time.
+
+Whether a skipped order crosses the book when it arrives depends on the book, so this is a guess, checked during matching (like branch prediction). If the guess was wrong, the order is matched normally at that point. That is still exact, because no other skipped order can interact with it.
+
+Steps:
+1. partition by stock
+2. filter
+3. match (stocks largest first)
+4. merge
+
+`Event` has a new `ref` field so cancels and deletes can find their order without a hash map. Re-parse old `.bin` files.
+
+```
+./build/check_engine --events /tmp/$USER/mid.bin --rule both --engines stock-dynamic,within-stock --threads 1,2,4,8 --reps 3 --check-reps 1
+```
+
+Areas for improvement:
+- An opposite order that could reach the price might run out of shares before it gets there
+- Scans stop after 2^16 events, so long-lived orders are always kept
+- The matcher is still the `std::map` / `std::list` book from the sequential engine
+- Threads are spawned per phase
 
 ## Milestone Report
 
