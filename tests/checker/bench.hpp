@@ -36,7 +36,7 @@ namespace ob::check {
 
     // make: callable returning std::unique_ptr<MatchingEngine>
     template <class Make>
-    Stats benchmark(Make make, const std::vector<Event>& events, int threads, int warmup, int reps) {
+    Stats benchmark(Make make, const std::vector<Event>& events, int threads, int warmup, int reps, size_t expect_trades = 0) {
         std::vector<double> samples;
         std::vector<std::pair<std::string, std::vector<double>>> phase_samples;
         volatile size_t sink = 0; // keep the result observable
@@ -45,7 +45,7 @@ namespace ob::check {
             auto eng = make();
             eng->prepare(events);
             std::vector<Trade> out;
-            out.reserve(events.size() / 4);
+            out.reserve(expect_trades + expect_trades / 8);
 
             const auto t0 = std::chrono::steady_clock::now();
             eng->run(events, threads, out);

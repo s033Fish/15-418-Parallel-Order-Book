@@ -36,6 +36,7 @@ namespace {
         int reps = 5, warmup = 1, check_reps = 3;
         std::string csv;
         bool bench = true;
+        uint64_t max_events = 0;
     };
 
     struct Row {
@@ -57,7 +58,7 @@ namespace {
             "usage: check_engine (--events FILE.bin | --random N [--stocks S] [--seed X])\n"
             "                    [--rule price-time|pro-rata|both] [--engines a,b,...]\n"
             "                    [--threads 1,2,4,...] [--reps R] [--warmup W] [--check-reps K]\n"
-            "                    [--csv FILE] [--no-bench]\n"
+            "                    [--csv FILE] [--no-bench] [--max-events N]\n"
             "registered engines:");
         for (const EngineEntry& e : registry()) std::fprintf(stderr, " %s", e.name.c_str());
         std::fprintf(stderr, "\n");
@@ -97,6 +98,7 @@ namespace {
             else if (a == "--check-reps") o.check_reps = std::stoi(val());
             else if (a == "--csv") o.csv = val();
             else if (a == "--no-bench") o.bench = false;
+            else if (a == "--max-events") o.max_events = std::stoull(val());
             else if (a == "-h" || a == "--help") usage();
             else usage(("unknown option " + a).c_str());
         }
@@ -144,6 +146,10 @@ int main(int argc, char** argv) {
     try {
         opt = parse(argc, argv);
         events = opt.random ? generate_events(opt.gen) : load_events(opt.events_path);
+        if (opt.max_events && events.size() > opt.max_events) {
+            events.resize(opt.max_events);
+            events.shrink_to_fit();
+        }
     } catch (const std::exception& e) {
         std::fprintf(stderr, "check_engine: %s\n", e.what());
         return 2;
@@ -189,7 +195,6 @@ int main(int argc, char** argv) {
         {
             auto ref = make_engine("seq", rule);
             ref->prepare(events);
-            ref_trades.reserve(events.size() / 4);
             ref->run(events, 1, ref_trades);
             ref_books = capture_books(*ref, stocks);
         }
@@ -200,7 +205,7 @@ int main(int argc, char** argv) {
         seq_row.trades = ref_trades.size();
         double seq_median = 0;
         if (opt.bench) {
-            seq_row.stats = benchmark([&] { return make_engine("seq", rule); }, events, 1, opt.warmup, opt.reps);
+            seq_row.stats = benchmark([&] { return make_engine("seq", rule); }, events, 1, opt.warmup, opt.reps, ref_trades.size());
             seq_row.has_stats = true;
             seq_row.speedup = seq_row.efficiency = 1.0;
             seq_median = seq_row.stats.median;
@@ -221,7 +226,7 @@ int main(int argc, char** argv) {
                     auto eng = make_engine(name, rule);
                     eng->prepare(events);
                     std::vector<Trade> out;
-                    out.reserve(events.size() / 4);
+                    out.reserve(ref_trades.size());
                     eng->run(events, t, out);
                     row.trades = out.size();
 
@@ -239,7 +244,7 @@ int main(int argc, char** argv) {
                 if (row.check == "OK") std::printf("[ok]   %s threads=%d (%d check runs)\n", name.c_str(), t, opt.check_reps);
 
                 if (opt.bench && row.check == "OK") {
-                    row.stats = benchmark([&] { return make_engine(name, rule); }, events, t, opt.warmup, opt.reps);
+                    row.stats = benchmark([&] { return make_engine(name, rule); }, events, t, opt.warmup, opt.reps, ref_trades.size());
                     row.has_stats = true;
                     row.speedup = seq_median / row.stats.median;
                     row.efficiency = row.speedup / t;

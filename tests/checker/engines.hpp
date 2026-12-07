@@ -12,7 +12,9 @@
 #include "parallel/across-stock-engine.hpp"
 #include "parallel/within-stock-engine.hpp"
 #include "sequential/array-book.hpp"
+#include "parallel/windowed-engine.hpp"
 
+#include <cstdlib>
 #include <functional>
 #include <memory>
 #include <stdexcept>
@@ -42,7 +44,7 @@ namespace ob::check {
     class ArrayAdapter : public MatchingEngine {
         public:
             explicit ArrayAdapter(MatchRule rule) : engine_(rule) {}
-            
+
             std::string name() const override { return "seq-array"; }
             bool parallel() const override { return false; }
 
@@ -54,6 +56,43 @@ namespace ob::check {
  
         private:
             ArrayEngine engine_;
+    };
+
+    class WindowedAdapter : public MatchingEngine {
+        public:
+            WindowedAdapter(MatchRule rule, WindowMode mode, bool pin, std::string name, size_t big_events = size_t(1) << 17, size_t min_parallel = 64)
+                : engine_(rule, mode, pin, env_or("OB_BIG_EVENTS", big_events), env_or("OB_MIN_PARALLEL", min_parallel)), name_(std::move(name)) {}
+
+            std::string name() const override { return name_; }
+
+            void run(const std::vector<Event>& events, int threads, std::vector<Trade>& out) override {
+                engine_.run(events, threads, out);
+            }
+
+            BookState book_state(uint16_t stock) override {
+                if (const WindowBook* b = engine_.book(stock)) return snapshot(*b);
+                if (const ArrayOrderBook* b = engine_.fallback_book(stock)) return snapshot(*b);
+                return {};
+            }
+
+            std::vector<std::pair<std::string, double>> phases() const override {
+                const auto& p = engine_.profile();
+                const double par = p.windows ? 100.0 * double(p.parallel_windows) / double(p.windows) : 0;
+                return {{"partition_s", p.partition_s}, {"big_s", p.big_s}, {"build_s", p.build_s},
+                        {"inline_s", p.inline_s}, {"parallel_s", p.parallel_s}, {"barrier_s", p.barrier_s},
+                        {"small_s", p.small_s}, {"merge_s", p.merge_s}, {"big_stocks", double(p.big_stocks)},
+                        {"windows", double(p.windows)}, {"parallel_windows_pct", par},
+                        {"barriers", double(p.barriers)}, {"fallback_stocks", double(p.fallback_stocks)}};
+            }
+
+        private:
+            static size_t env_or(const char* name, size_t fallback) {
+                const char* v = std::getenv(name);
+                return v && *v ? size_t(std::strtoull(v, nullptr, 10)) : fallback;
+            }
+
+            WindowedEngine engine_;
+            std::string name_;
     };
 
     // Week 2: across-stock parallel engine (parallel/across-stock-engine.hpp)
@@ -116,8 +155,12 @@ namespace ob::check {
             {"stock-dynamic", [](MatchRule r) { return std::make_unique<AcrossStockAdapter>(r, Schedule::DYNAMIC, "stock-dynamic"); }},
             {"stock-semi", [](MatchRule r) { return std::make_unique<AcrossStockAdapter>(r, Schedule::SEMI_STATIC, "stock-semi"); }},
             {"within-stock", [](MatchRule r) { return std::make_unique<WithinStockAdapter>(r); }},
-            {"within-stock", [](MatchRule r) { return std::make_unique<WithinStockAdapter>(r); }},
             {"seq-array", [](MatchRule r) { return std::make_unique<ArrayAdapter>(r); }},
+            {"window-owner", [](MatchRule r) { return std::make_unique<WindowedAdapter>(r, WindowMode::OWNER, false, "window-owner"); }},
+            {"window-split", [](MatchRule r) { return std::make_unique<WindowedAdapter>(r, WindowMode::SPLIT, false, "window-split"); }},
+            {"window-split-pin", [](MatchRule r) { return std::make_unique<WindowedAdapter>(r, WindowMode::SPLIT, true, "window-split-pin"); }},
+            {"stock-window", [](MatchRule r) { return std::make_unique<WindowedAdapter>(r, WindowMode::SPLIT, false, "stock-window", SIZE_MAX); }},
+            {"stock-window-pin", [](MatchRule r) { return std::make_unique<WindowedAdapter>(r, WindowMode::SPLIT, true, "stock-window-pin", SIZE_MAX); }}
         };
         return engines;
     }
