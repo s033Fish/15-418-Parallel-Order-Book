@@ -47,7 +47,8 @@ namespace ob::check {
     };
 
     // Snapshot helper for engines built on ob::OrderBook
-    inline BookState snapshot(const OrderBook& book) {
+    template <class Book>
+    BookState snapshot(const Book& book) {
         BookState out;
         for (Side side : {Side::BUY, Side::SELL}) {
             for (Price p : book.prices(side)) out.push_back({side, p, book.total_at(side, p)});

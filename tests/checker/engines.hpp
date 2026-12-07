@@ -11,6 +11,7 @@
 #include "engine_api.hpp"
 #include "parallel/across-stock-engine.hpp"
 #include "parallel/within-stock-engine.hpp"
+#include "sequential/array-book.hpp"
 
 #include <functional>
 #include <memory>
@@ -35,6 +36,24 @@ namespace ob::check {
 
         private:
             Engine engine_;
+    };
+
+    // Sequential engine on the array-based book (sequential/array-book.hpp)
+    class ArrayAdapter : public MatchingEngine {
+        public:
+            explicit ArrayAdapter(MatchRule rule) : engine_(rule) {}
+            
+            std::string name() const override { return "seq-array"; }
+            bool parallel() const override { return false; }
+
+            void run(const std::vector<Event>& events, int, std::vector<Trade>& out) override {
+                for (const Event& e : events) engine_.apply(e, out);
+            }
+
+            BookState book_state(uint16_t stock) override { return snapshot(engine_.book(stock)); }
+ 
+        private:
+            ArrayEngine engine_;
     };
 
     // Week 2: across-stock parallel engine (parallel/across-stock-engine.hpp)
@@ -97,6 +116,8 @@ namespace ob::check {
             {"stock-dynamic", [](MatchRule r) { return std::make_unique<AcrossStockAdapter>(r, Schedule::DYNAMIC, "stock-dynamic"); }},
             {"stock-semi", [](MatchRule r) { return std::make_unique<AcrossStockAdapter>(r, Schedule::SEMI_STATIC, "stock-semi"); }},
             {"within-stock", [](MatchRule r) { return std::make_unique<WithinStockAdapter>(r); }},
+            {"within-stock", [](MatchRule r) { return std::make_unique<WithinStockAdapter>(r); }},
+            {"seq-array", [](MatchRule r) { return std::make_unique<ArrayAdapter>(r); }},
         };
         return engines;
     }

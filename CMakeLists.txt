@@ -7,7 +7,7 @@ if (NOT CMAKE_BUILD_TYPE)
 endif()
 
 find_package(ZLIB REQUIRED)
-include_directories(include)
+include_directories(${CMAKE_SOURCE_DIR})
 
 add_executable(itch_parse tools/itch_parse.cpp)
 target_link_libraries(itch_parse ZLIB::ZLIB)
@@ -30,6 +30,11 @@ target_link_libraries(test_checker Threads::Threads)
 # sequential/sequential-engine.hpp includes "event.hpp" from the repo root
 target_include_directories(check_engine PRIVATE ${CMAKE_SOURCE_DIR})
 target_include_directories(test_checker PRIVATE ${CMAKE_SOURCE_DIR})
+
+# Analysis tools - available parallelism per stock, and synchronization cost on this machine
+add_executable(analyze_parallelism tools/analyze_parallelism.cpp)
+add_executable(barrier_bench tools/barrier_bench.cpp)
+target_link_libraries(barrier_bench Threads::Threads)
 
 enable_testing()
 add_test(NAME test_itch_parser COMMAND test_itch_parser)

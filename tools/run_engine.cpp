@@ -9,8 +9,9 @@
 #include <vector>
 
 int main(int argc, char** argv) {
+    const char* usage = "usage: run_engine EVENTS.bin price-time|pro-rata [--book list|array] [TRADES.bin]\n";
     if (argc < 3) {
-        std::fprintf(stderr, "usage: run_engine EVENTS.bin price-time|pro-rata [TRADES.bin]\n");
+        std::fprintf(stderr, "%s", usage);
         return 2;
     }
 
@@ -21,6 +22,14 @@ int main(int argc, char** argv) {
     }
 
     const ob::MatchRule rule = rule_name == "pro-rata" ? ob::MatchRule::PRO_RATA : ob::MatchRule::PRICE_TIME;
+
+    std::string book = "list", trades_path;
+    for (int i = 3; i < argc; ++i) {
+        const std::string a = argv[i];
+        if (a == "--book" && i + 1 < argc) book = argv[++i];
+        else trades_path = a;
+    }
+    if (book != "list" && book != "array") { std::fprintf(stderr, "%s", usage); return 2; }
 
     const std::vector<ob::Event> events = ob::load_events(argv[1]);
     ob::Engine engine(rule);
