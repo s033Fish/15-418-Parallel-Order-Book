@@ -1,0 +1,293 @@
+input:     /tmp/smfisher/first100m.bin
+events:    100000000 across 8695 stocks (busiest stock = 1.0% of events)
+host:      ghc34.ghc.andrew.cmu.edu, 8 hardware threads
+build:     optimized (NDEBUG), compiler 13.3.0
+bench:     warmup 1, reps 3, fresh engine per rep, timing run() only
+
+== price-time ==
+reference: 1805293 trades
+[bench] seq: median 27.7099 s
+[ok]   seq-array threads=1 (1 check runs)
+[bench] seq-array threads=1: median 29.9023 s, speedup 0.93x
+[ok]   stock-static threads=1 (1 check runs)
+[bench] stock-static threads=1: median 8.9941 s, speedup 3.08x
+[ok]   stock-static threads=2 (1 check runs)
+[bench] stock-static threads=2: median 5.5035 s, speedup 5.03x
+[ok]   stock-static threads=4 (1 check runs)
+[bench] stock-static threads=4: median 3.5498 s, speedup 7.81x
+[ok]   stock-static threads=8 (1 check runs)
+[bench] stock-static threads=8: median 2.6752 s, speedup 10.36x
+[ok]   stock-dynamic threads=1 (1 check runs)
+[bench] stock-dynamic threads=1: median 9.1172 s, speedup 3.04x
+[ok]   stock-dynamic threads=2 (1 check runs)
+[bench] stock-dynamic threads=2: median 5.3702 s, speedup 5.16x
+[ok]   stock-dynamic threads=4 (1 check runs)
+[bench] stock-dynamic threads=4: median 3.4971 s, speedup 7.92x
+[ok]   stock-dynamic threads=8 (1 check runs)
+[bench] stock-dynamic threads=8: median 2.5441 s, speedup 10.89x
+[ok]   stock-semi threads=1 (1 check runs)
+[bench] stock-semi threads=1: median 16.1162 s, speedup 1.72x
+[ok]   stock-semi threads=2 (1 check runs)
+[bench] stock-semi threads=2: median 9.2344 s, speedup 3.00x
+[ok]   stock-semi threads=4 (1 check runs)
+[bench] stock-semi threads=4: median 5.3931 s, speedup 5.14x
+[ok]   stock-semi threads=8 (1 check runs)
+[bench] stock-semi threads=8: median 3.5385 s, speedup 7.83x
+[ok]   within-stock threads=1 (1 check runs)
+[bench] within-stock threads=1: median 11.5227 s, speedup 2.40x
+[ok]   within-stock threads=2 (1 check runs)
+[bench] within-stock threads=2: median 6.5294 s, speedup 4.24x
+[ok]   within-stock threads=4 (1 check runs)
+[bench] within-stock threads=4: median 4.1397 s, speedup 6.69x
+[ok]   within-stock threads=8 (1 check runs)
+[bench] within-stock threads=8: median 2.9823 s, speedup 9.29x
+[ok]   window-owner threads=1 (1 check runs)
+[bench] window-owner threads=1: median 6.5303 s, speedup 4.24x
+[ok]   window-owner threads=2 (1 check runs)
+[bench] window-owner threads=2: median 4.3911 s, speedup 6.31x
+[ok]   window-owner threads=4 (1 check runs)
+[bench] window-owner threads=4: median 3.1771 s, speedup 8.72x
+[ok]   window-owner threads=8 (1 check runs)
+[bench] window-owner threads=8: median 2.8262 s, speedup 9.80x
+[ok]   window-split threads=1 (1 check runs)
+[bench] window-split threads=1: median 6.5283 s, speedup 4.24x
+[ok]   window-split threads=2 (1 check runs)
+[bench] window-split threads=2: median 4.6985 s, speedup 5.90x
+[ok]   window-split threads=4 (1 check runs)
+[bench] window-split threads=4: median 3.5718 s, speedup 7.76x
+[ok]   window-split threads=8 (1 check runs)
+[bench] window-split threads=8: median 3.2739 s, speedup 8.46x
+[ok]   window-split-pin threads=1 (1 check runs)
+[bench] window-split-pin threads=1: median 6.5465 s, speedup 4.23x
+[ok]   window-split-pin threads=2 (1 check runs)
+[bench] window-split-pin threads=2: median 4.7523 s, speedup 5.83x
+[ok]   window-split-pin threads=4 (1 check runs)
+[bench] window-split-pin threads=4: median 3.5816 s, speedup 7.74x
+[ok]   window-split-pin threads=8 (1 check runs)
+[bench] window-split-pin threads=8: median 3.2781 s, speedup 8.45x
+[ok]   stock-window threads=1 (1 check runs)
+[bench] stock-window threads=1: median 6.5426 s, speedup 4.24x
+[ok]   stock-window threads=2 (1 check runs)
+[bench] stock-window threads=2: median 3.4503 s, speedup 8.03x
+[ok]   stock-window threads=4 (1 check runs)
+[bench] stock-window threads=4: median 1.9809 s, speedup 13.99x
+[ok]   stock-window threads=8 (1 check runs)
+[bench] stock-window threads=8: median 1.4302 s, speedup 19.37x
+[ok]   stock-window-pin threads=1 (1 check runs)
+[bench] stock-window-pin threads=1: median 6.5386 s, speedup 4.24x
+[ok]   stock-window-pin threads=2 (1 check runs)
+[bench] stock-window-pin threads=2: median 3.4399 s, speedup 8.06x
+[ok]   stock-window-pin threads=4 (1 check runs)
+[bench] stock-window-pin threads=4: median 1.9781 s, speedup 14.01x
+[ok]   stock-window-pin threads=8 (1 check runs)
+[bench] stock-window-pin threads=8: median 1.4313 s, speedup 19.36x
+
+== pro-rata ==
+reference: 3428383 trades
+[bench] seq: median 28.8934 s
+[ok]   seq-array threads=1 (1 check runs)
+[bench] seq-array threads=1: median 30.8836 s, speedup 0.94x
+[ok]   stock-static threads=1 (1 check runs)
+[bench] stock-static threads=1: median 9.3719 s, speedup 3.08x
+[ok]   stock-static threads=2 (1 check runs)
+[bench] stock-static threads=2: median 5.6489 s, speedup 5.11x
+[ok]   stock-static threads=4 (1 check runs)
+[bench] stock-static threads=4: median 3.6761 s, speedup 7.86x
+[ok]   stock-static threads=8 (1 check runs)
+[bench] stock-static threads=8: median 2.7774 s, speedup 10.40x
+[ok]   stock-dynamic threads=1 (1 check runs)
+[bench] stock-dynamic threads=1: median 9.3906 s, speedup 3.08x
+[ok]   stock-dynamic threads=2 (1 check runs)
+[bench] stock-dynamic threads=2: median 5.5405 s, speedup 5.21x
+[ok]   stock-dynamic threads=4 (1 check runs)
+[bench] stock-dynamic threads=4: median 3.5863 s, speedup 8.06x
+[ok]   stock-dynamic threads=8 (1 check runs)
+[bench] stock-dynamic threads=8: median 2.6400 s, speedup 10.94x
+[ok]   stock-semi threads=1 (1 check runs)
+[bench] stock-semi threads=1: median 16.4188 s, speedup 1.76x
+[ok]   stock-semi threads=2 (1 check runs)
+[bench] stock-semi threads=2: median 9.2993 s, speedup 3.11x
+[ok]   stock-semi threads=4 (1 check runs)
+[bench] stock-semi threads=4: median 5.4865 s, speedup 5.27x
+[ok]   stock-semi threads=8 (1 check runs)
+[bench] stock-semi threads=8: median 3.6891 s, speedup 7.83x
+[ok]   within-stock threads=1 (1 check runs)
+[bench] within-stock threads=1: median 11.9863 s, speedup 2.41x
+[ok]   within-stock threads=2 (1 check runs)
+[bench] within-stock threads=2: median 6.7703 s, speedup 4.27x
+[ok]   within-stock threads=4 (1 check runs)
+[bench] within-stock threads=4: median 4.2811 s, speedup 6.75x
+[ok]   within-stock threads=8 (1 check runs)
+[bench] within-stock threads=8: median 3.0605 s, speedup 9.44x
+[ok]   window-owner threads=1 (1 check runs)
+[bench] window-owner threads=1: median 6.6963 s, speedup 4.31x
+[ok]   window-owner threads=2 (1 check runs)
+[bench] window-owner threads=2: median 4.5154 s, speedup 6.40x
+[ok]   window-owner threads=4 (1 check runs)
+[bench] window-owner threads=4: median 3.2753 s, speedup 8.82x
+[ok]   window-owner threads=8 (1 check runs)
+[bench] window-owner threads=8: median 2.9198 s, speedup 9.90x
+[ok]   window-split threads=1 (1 check runs)
+[bench] window-split threads=1: median 6.6974 s, speedup 4.31x
+[ok]   window-split threads=2 (1 check runs)
+[bench] window-split threads=2: median 4.8429 s, speedup 5.97x
+[ok]   window-split threads=4 (1 check runs)
+[bench] window-split threads=4: median 3.6775 s, speedup 7.86x
+[ok]   window-split threads=8 (1 check runs)
+[bench] window-split threads=8: median 3.3616 s, speedup 8.60x
+[ok]   window-split-pin threads=1 (1 check runs)
+[bench] window-split-pin threads=1: median 6.6957 s, speedup 4.32x
+[ok]   window-split-pin threads=2 (1 check runs)
+[bench] window-split-pin threads=2: median 4.8305 s, speedup 5.98x
+[ok]   window-split-pin threads=4 (1 check runs)
+[bench] window-split-pin threads=4: median 3.6690 s, speedup 7.87x
+[ok]   window-split-pin threads=8 (1 check runs)
+[bench] window-split-pin threads=8: median 3.3563 s, speedup 8.61x
+[ok]   stock-window threads=1 (1 check runs)
+[bench] stock-window threads=1: median 6.6859 s, speedup 4.32x
+[ok]   stock-window threads=2 (1 check runs)
+[bench] stock-window threads=2: median 3.5195 s, speedup 8.21x
+[ok]   stock-window threads=4 (1 check runs)
+[bench] stock-window threads=4: median 2.0318 s, speedup 14.22x
+[ok]   stock-window threads=8 (1 check runs)
+[bench] stock-window threads=8: median 1.4623 s, speedup 19.76x
+[ok]   stock-window-pin threads=1 (1 check runs)
+[bench] stock-window-pin threads=1: median 6.6847 s, speedup 4.32x
+[ok]   stock-window-pin threads=2 (1 check runs)
+[bench] stock-window-pin threads=2: median 3.5197 s, speedup 8.21x
+[ok]   stock-window-pin threads=4 (1 check runs)
+[bench] stock-window-pin threads=4: median 2.0217 s, speedup 14.29x
+[ok]   stock-window-pin threads=8 (1 check runs)
+[bench] stock-window-pin threads=8: median 1.4651 s, speedup 19.72x
+
+rule        engine          thr    median_s      min_s   stddev_s     Mev/s  speedup    eff      trades  check
+price-time  seq               1     27.7099    27.7023     0.0074      3.61     1.00   1.00     1805293  ref
+price-time  seq-array         1     29.9023    29.8937     0.0119      3.34     0.93   0.93     1805293  OK
+price-time  stock-static      1      8.9941     8.9860     0.0640     11.12     3.08   3.08     1805293  OK
+price-time  stock-static      2      5.5035     5.5008     0.0021     18.17     5.03   2.52     1805293  OK
+price-time  stock-static      4      3.5498     3.5481     0.0044     28.17     7.81   1.95     1805293  OK
+price-time  stock-static      8      2.6752     2.6606     0.0090     37.38    10.36   1.29     1805293  OK
+price-time  stock-dynamic     1      9.1172     9.1133     0.0030     10.97     3.04   3.04     1805293  OK
+price-time  stock-dynamic     2      5.3702     5.3660     0.0049     18.62     5.16   2.58     1805293  OK
+price-time  stock-dynamic     4      3.4971     3.4937     0.0042     28.59     7.92   1.98     1805293  OK
+price-time  stock-dynamic     8      2.5441     2.5396     0.0120     39.31    10.89   1.36     1805293  OK
+price-time  stock-semi        1     16.1162    16.0998     0.0250      6.20     1.72   1.72     1805293  OK
+price-time  stock-semi        2      9.2344     9.2265     0.0062     10.83     3.00   1.50     1805293  OK
+price-time  stock-semi        4      5.3931     5.3743     0.0115     18.54     5.14   1.28     1805293  OK
+price-time  stock-semi        8      3.5385     3.5261     0.0391     28.26     7.83   0.98     1805293  OK
+price-time  within-stock      1     11.5227    11.5190     0.0029      8.68     2.40   2.40     1805293  OK
+price-time  within-stock      2      6.5294     6.5223     0.0059     15.32     4.24   2.12     1805293  OK
+price-time  within-stock      4      4.1397     4.1321     0.0187     24.16     6.69   1.67     1805293  OK
+price-time  within-stock      8      2.9823     2.9778     0.0034     33.53     9.29   1.16     1805293  OK
+price-time  window-owner      1      6.5303     6.5277     0.0022     15.31     4.24   4.24     1805293  OK
+price-time  window-owner      2      4.3911     4.3829     0.0060     22.77     6.31   3.16     1805293  OK
+price-time  window-owner      4      3.1771     3.1723     0.0043     31.48     8.72   2.18     1805293  OK
+price-time  window-owner      8      2.8262     2.8219     0.0616     35.38     9.80   1.23     1805293  OK
+price-time  window-split      1      6.5283     6.5266     0.0082     15.32     4.24   4.24     1805293  OK
+price-time  window-split      2      4.6985     4.6771     0.0163     21.28     5.90   2.95     1805293  OK
+price-time  window-split      4      3.5718     3.5655     0.0037     28.00     7.76   1.94     1805293  OK
+price-time  window-split      8      3.2739     3.2702     0.0029     30.54     8.46   1.06     1805293  OK
+price-time  window-split-pin    1      6.5465     6.5394     0.0175     15.28     4.23   4.23     1805293  OK
+price-time  window-split-pin    2      4.7523     4.7296     0.0241     21.04     5.83   2.92     1805293  OK
+price-time  window-split-pin    4      3.5816     3.5816     0.0304     27.92     7.74   1.93     1805293  OK
+price-time  window-split-pin    8      3.2781     3.2740     0.0945     30.51     8.45   1.06     1805293  OK
+price-time  stock-window      1      6.5426     6.5363     0.0065     15.28     4.24   4.24     1805293  OK
+price-time  stock-window      2      3.4503     3.4470     0.0043     28.98     8.03   4.02     1805293  OK
+price-time  stock-window      4      1.9809     1.9779     0.0019     50.48    13.99   3.50     1805293  OK
+price-time  stock-window      8      1.4302     1.4295     0.0005     69.92    19.37   2.42     1805293  OK
+price-time  stock-window-pin    1      6.5386     6.5369     0.0038     15.29     4.24   4.24     1805293  OK
+price-time  stock-window-pin    2      3.4399     3.4379     0.0046     29.07     8.06   4.03     1805293  OK
+price-time  stock-window-pin    4      1.9781     1.9744     0.0032     50.55    14.01   3.50     1805293  OK
+price-time  stock-window-pin    8      1.4313     1.4299     0.0009     69.87    19.36   2.42     1805293  OK
+pro-rata    seq               1     28.8934    28.8762     0.0113      3.46     1.00   1.00     3428383  ref
+pro-rata    seq-array         1     30.8836    30.8642     0.0337      3.24     0.94   0.94     3428383  OK
+pro-rata    stock-static      1      9.3719     9.3663     0.0036     10.67     3.08   3.08     3428383  OK
+pro-rata    stock-static      2      5.6489     5.6483     0.0026     17.70     5.11   2.56     3428383  OK
+pro-rata    stock-static      4      3.6761     3.6454     0.0184     27.20     7.86   1.96     3428383  OK
+pro-rata    stock-static      8      2.7774     2.7711     0.0052     36.00    10.40   1.30     3428383  OK
+pro-rata    stock-dynamic     1      9.3906     9.3817     0.0062     10.65     3.08   3.08     3428383  OK
+pro-rata    stock-dynamic     2      5.5405     5.5373     0.0038     18.05     5.21   2.61     3428383  OK
+pro-rata    stock-dynamic     4      3.5863     3.5830     0.0119     27.88     8.06   2.01     3428383  OK
+pro-rata    stock-dynamic     8      2.6400     2.6389     0.0018     37.88    10.94   1.37     3428383  OK
+pro-rata    stock-semi        1     16.4188    16.4137     0.0312      6.09     1.76   1.76     3428383  OK
+pro-rata    stock-semi        2      9.2993     9.2982     0.0025     10.75     3.11   1.55     3428383  OK
+pro-rata    stock-semi        4      5.4865     5.4777     0.0081     18.23     5.27   1.32     3428383  OK
+pro-rata    stock-semi        8      3.6891     3.6508     0.0413     27.11     7.83   0.98     3428383  OK
+pro-rata    within-stock      1     11.9863    11.9786     0.0075      8.34     2.41   2.41     3428383  OK
+pro-rata    within-stock      2      6.7703     6.7630     0.0052     14.77     4.27   2.13     3428383  OK
+pro-rata    within-stock      4      4.2811     4.2667     0.0086     23.36     6.75   1.69     3428383  OK
+pro-rata    within-stock      8      3.0605     3.0552     0.0036     32.67     9.44   1.18     3428383  OK
+pro-rata    window-owner      1      6.6963     6.6824     0.0084     14.93     4.31   4.31     3428383  OK
+pro-rata    window-owner      2      4.5154     4.5058     0.0072     22.15     6.40   3.20     3428383  OK
+pro-rata    window-owner      4      3.2753     3.2741     0.0033     30.53     8.82   2.21     3428383  OK
+pro-rata    window-owner      8      2.9198     2.9099     0.0073     34.25     9.90   1.24     3428383  OK
+pro-rata    window-split      1      6.6974     6.6895     0.0061     14.93     4.31   4.31     3428383  OK
+pro-rata    window-split      2      4.8429     4.8375     0.0100     20.65     5.97   2.98     3428383  OK
+pro-rata    window-split      4      3.6775     3.6764     0.0029     27.19     7.86   1.96     3428383  OK
+pro-rata    window-split      8      3.3616     3.3606     0.1234     29.75     8.60   1.07     3428383  OK
+pro-rata    window-split-pin    1      6.6957     6.6849     0.0068     14.93     4.32   4.32     3428383  OK
+pro-rata    window-split-pin    2      4.8305     4.8206     0.0075     20.70     5.98   2.99     3428383  OK
+pro-rata    window-split-pin    4      3.6690     3.6679     0.0041     27.26     7.87   1.97     3428383  OK
+pro-rata    window-split-pin    8      3.3563     3.3551     0.0033     29.79     8.61   1.08     3428383  OK
+pro-rata    stock-window      1      6.6859     6.6821     0.0057     14.96     4.32   4.32     3428383  OK
+pro-rata    stock-window      2      3.5195     3.5149     0.0094     28.41     8.21   4.10     3428383  OK
+pro-rata    stock-window      4      2.0318     2.0316     0.0002     49.22    14.22   3.56     3428383  OK
+pro-rata    stock-window      8      1.4623     1.4620     0.0009     68.38    19.76   2.47     3428383  OK
+pro-rata    stock-window-pin    1      6.6847     6.6840     0.0033     14.96     4.32   4.32     3428383  OK
+pro-rata    stock-window-pin    2      3.5197     3.5116     0.0515     28.41     8.21   4.10     3428383  OK
+pro-rata    stock-window-pin    4      2.0217     2.0212     0.0009     49.46    14.29   3.57     3428383  OK
+pro-rata    stock-window-pin    8      1.4651     1.4645     0.0020     68.25    19.72   2.47     3428383  OK
+
+phase breakdown (median over reps):
+  price-time  within-stock      1   partition 1.6020  filter 7.8944  match 2.0082  merge 0.0192  critical_stock 0.0294  kept 4.8%  revived 43313
+  price-time  within-stock      2   partition 1.4540  filter 4.0319  match 1.0248  merge 0.0179  critical_stock 0.0299  kept 4.8%  revived 43313
+  price-time  within-stock      4   partition 1.4263  filter 2.1627  match 0.5357  merge 0.0178  critical_stock 0.0323  kept 4.8%  revived 43313
+  price-time  within-stock      8   partition 1.4446  filter 1.2071  match 0.3082  merge 0.0184  critical_stock 0.0374  kept 4.8%  revived 43313
+  price-time  window-owner      1   partition 1.4441  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 5.0663  merge 0.0193  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  price-time  window-owner      2   partition 0.8461  big 1.6737  build 0.4127  inline 0.2921  parallel 0.5575  barrier 0.0582  small 1.8444  merge 0.0179  big_stocks 121  windows 404159  parallel_windows 30.8%  barriers 436097  fallback_stocks 0
+  price-time  window-owner      4   partition 0.6155  big 1.5865  build 0.4253  inline 0.3194  parallel 0.4202  barrier 0.0638  small 0.9550  merge 0.0177  big_stocks 121  windows 404159  parallel_windows 30.8%  barriers 436097  fallback_stocks 0
+  price-time  window-owner      8   partition 0.6299  big 1.6328  build 0.4686  inline 0.3791  parallel 0.3476  barrier 0.0741  small 0.5441  merge 0.0181  big_stocks 121  windows 404159  parallel_windows 30.8%  barriers 436097  fallback_stocks 0
+  price-time  window-split      1   partition 1.4449  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 5.0676  merge 0.0192  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  price-time  window-split      2   partition 0.8474  big 1.9883  build 0.3989  inline 0.2788  parallel 0.9075  barrier 0.0500  small 1.8430  merge 0.0178  big_stocks 121  windows 404159  parallel_windows 30.8%  barriers 436097  fallback_stocks 0
+  price-time  window-split      4   partition 0.6149  big 1.9812  build 0.4147  inline 0.3036  parallel 0.8503  barrier 0.0550  small 0.9554  merge 0.0177  big_stocks 121  windows 404159  parallel_windows 30.8%  barriers 436097  fallback_stocks 0
+  price-time  window-split      8   partition 0.6304  big 2.0819  build 0.4579  inline 0.3564  parallel 0.8410  barrier 0.0642  small 0.5424  merge 0.0182  big_stocks 121  windows 404159  parallel_windows 30.8%  barriers 436097  fallback_stocks 0
+  price-time  window-split-pin    1   partition 1.4549  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 5.0671  merge 0.0195  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  price-time  window-split-pin    2   partition 0.8580  big 2.0190  build 0.3989  inline 0.2825  parallel 0.9321  barrier 0.0507  small 1.8569  merge 0.0179  big_stocks 121  windows 404159  parallel_windows 30.8%  barriers 436097  fallback_stocks 0
+  price-time  window-split-pin    4   partition 0.6146  big 1.9966  build 0.4141  inline 0.3055  parallel 0.8649  barrier 0.0553  small 0.9538  merge 0.0177  big_stocks 121  windows 404159  parallel_windows 30.8%  barriers 436097  fallback_stocks 0
+  price-time  window-split-pin    8   partition 0.6325  big 2.0834  build 0.4580  inline 0.3551  parallel 0.8412  barrier 0.0640  small 0.5425  merge 0.0182  big_stocks 121  windows 404159  parallel_windows 30.8%  barriers 436097  fallback_stocks 0
+  price-time  stock-window      1   partition 1.4551  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 5.0676  merge 0.0192  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  price-time  stock-window      2   partition 0.8505  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 2.5818  merge 0.0178  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  price-time  stock-window      4   partition 0.6156  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 1.3468  merge 0.0178  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  price-time  stock-window      8   partition 0.6303  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 0.7801  merge 0.0182  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  price-time  stock-window-pin    1   partition 1.4551  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 5.0642  merge 0.0193  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  price-time  stock-window-pin    2   partition 0.8490  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 2.5726  merge 0.0178  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  price-time  stock-window-pin    4   partition 0.6166  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 1.3404  merge 0.0177  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  price-time  stock-window-pin    8   partition 0.6320  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 0.7793  merge 0.0183  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  pro-rata    within-stock      1   partition 1.6144  filter 7.8984  match 2.4391  merge 0.0358  critical_stock 0.0442  kept 4.8%  revived 100323
+  pro-rata    within-stock      2   partition 1.4595  filter 4.0352  match 1.2392  merge 0.0333  critical_stock 0.0454  kept 4.8%  revived 100323
+  pro-rata    within-stock      4   partition 1.4332  filter 2.1668  match 0.6473  merge 0.0332  critical_stock 0.0483  kept 4.8%  revived 100323
+  pro-rata    within-stock      8   partition 1.4491  filter 1.2062  match 0.3671  merge 0.0336  critical_stock 0.0564  kept 4.8%  revived 100323
+  pro-rata    window-owner      1   partition 1.4568  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 5.2031  merge 0.0356  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  pro-rata    window-owner      2   partition 0.8574  big 1.7397  build 0.4124  inline 0.2990  parallel 0.5642  barrier 0.1084  small 1.8840  merge 0.0333  big_stocks 121  windows 419939  parallel_windows 29.3%  barriers 457439  fallback_stocks 0
+  pro-rata    window-owner      4   partition 0.6148  big 1.6532  build 0.4269  inline 0.3288  parallel 0.4243  barrier 0.1149  small 0.9749  merge 0.0334  big_stocks 121  windows 419939  parallel_windows 29.3%  barriers 457439  fallback_stocks 0
+  pro-rata    window-owner      8   partition 0.6316  big 1.6951  build 0.4702  inline 0.3852  parallel 0.3482  barrier 0.1278  small 0.5552  merge 0.0343  big_stocks 121  windows 419939  parallel_windows 29.3%  barriers 457439  fallback_stocks 0
+  pro-rata    window-split      1   partition 1.4566  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 5.2046  merge 0.0357  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  pro-rata    window-split      2   partition 0.8522  big 2.0726  build 0.3994  inline 0.2876  parallel 0.9299  barrier 0.1002  small 1.8857  merge 0.0333  big_stocks 121  windows 419939  parallel_windows 29.3%  barriers 457439  fallback_stocks 0
+  pro-rata    window-split      4   partition 0.6162  big 2.0519  build 0.4161  inline 0.3121  parallel 0.8593  barrier 0.1058  small 0.9747  merge 0.0333  big_stocks 121  windows 419939  parallel_windows 29.3%  barriers 457439  fallback_stocks 0
+  pro-rata    window-split      8   partition 0.6317  big 2.1423  build 0.4605  inline 0.3617  parallel 0.8356  barrier 0.1177  small 0.5538  merge 0.0340  big_stocks 121  windows 419939  parallel_windows 29.3%  barriers 457439  fallback_stocks 0
+  pro-rata    window-split-pin    1   partition 1.4573  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 5.2019  merge 0.0356  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  pro-rata    window-split-pin    2   partition 0.8570  big 2.0640  build 0.3986  inline 0.2866  parallel 0.9261  barrier 0.0997  small 1.8748  merge 0.0333  big_stocks 121  windows 419939  parallel_windows 29.3%  barriers 457439  fallback_stocks 0
+  pro-rata    window-split-pin    4   partition 0.6174  big 2.0469  build 0.4151  inline 0.3109  parallel 0.8574  barrier 0.1055  small 0.9710  merge 0.0332  big_stocks 121  windows 419939  parallel_windows 29.3%  barriers 457439  fallback_stocks 0
+  pro-rata    window-split-pin    8   partition 0.6330  big 2.1345  build 0.4602  inline 0.3617  parallel 0.8320  barrier 0.1175  small 0.5536  merge 0.0342  big_stocks 121  windows 419939  parallel_windows 29.3%  barriers 457439  fallback_stocks 0
+  pro-rata    stock-window      1   partition 1.4543  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 5.1966  merge 0.0356  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  pro-rata    stock-window      2   partition 0.8506  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 2.6383  merge 0.0333  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  pro-rata    stock-window      4   partition 0.6174  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 1.3802  merge 0.0334  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  pro-rata    stock-window      8   partition 0.6320  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 0.7959  merge 0.0342  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  pro-rata    stock-window-pin    1   partition 1.4552  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 5.1929  merge 0.0356  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  pro-rata    stock-window-pin    2   partition 0.8515  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 2.6280  merge 0.0331  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  pro-rata    stock-window-pin    4   partition 0.6163  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 1.3714  merge 0.0334  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  pro-rata    stock-window-pin    8   partition 0.6339  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 0.7963  merge 0.0341  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+
+wrote results/ghc/all_engines.csv
+
+RESULT: OK

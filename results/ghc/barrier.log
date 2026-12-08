@@ -1,0 +1,8 @@
+hardware threads: 8, rounds: 200000, pinned: no
+ns per round (median of 5):
+  threads   fork-join      spin       std   pthread
+        2          95        62       255      1932
+        4         150       159       343      2528
+        8         386       316       723      3448
+
+A scan-insertion window needs two rounds (adds, then cancels): use 2 x fork-join as --sync-us.

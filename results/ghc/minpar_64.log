@@ -1,0 +1,22 @@
+input:     /tmp/smfisher/first100m.bin
+events:    100000000 across 8695 stocks (busiest stock = 1.0% of events)
+host:      ghc34.ghc.andrew.cmu.edu, 8 hardware threads
+build:     optimized (NDEBUG), compiler 13.3.0
+bench:     warmup 1, reps 3, fresh engine per rep, timing run() only
+
+== price-time ==
+reference: 1805293 trades
+[bench] seq: median 27.6911 s
+[ok]   window-split threads=8 (1 check runs)
+[bench] window-split threads=8: median 3.2393 s, speedup 8.55x
+
+rule        engine          thr    median_s      min_s   stddev_s     Mev/s  speedup    eff      trades  check
+price-time  seq               1     27.6911    27.6858     0.0137      3.61     1.00   1.00     1805293  ref
+price-time  window-split      8      3.2393     3.2359     0.0035     30.87     8.55   1.07     1805293  OK
+
+phase breakdown (median over reps):
+  price-time  window-split      8   partition 0.6313  big 2.0430  build 0.4545  inline 0.3512  parallel 0.8111  barrier 0.0631  small 0.5450  merge 0.0182  big_stocks 121  windows 404159  parallel_windows 30.8%  barriers 436097  fallback_stocks 0
+
+wrote results/ghc/minpar_64.csv
+
+RESULT: OK
