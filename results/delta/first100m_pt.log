@@ -1,0 +1,130 @@
+input:     /u/sfisher5/ob_data/first100m.bin
+events:    100000000 across 8695 stocks (busiest stock = 1.0% of events)
+host:      cn052.delta.ncsa.illinois.edu, 128 hardware threads
+build:     optimized (NDEBUG), compiler 14.2.1 20250110 (Red Hat 14.2.1-9)
+bench:     warmup 1, reps 2, fresh engine per rep, timing run() only
+
+== price-time ==
+reference: 1805293 trades
+[bench] seq: median 25.4961 s
+[ok]   stock-static threads=1 (1 check runs)
+[bench] stock-static threads=1: median 8.3366 s, speedup 3.06x
+[ok]   stock-static threads=2 (1 check runs)
+[bench] stock-static threads=2: median 4.8492 s, speedup 5.26x
+[ok]   stock-static threads=4 (1 check runs)
+[bench] stock-static threads=4: median 2.9013 s, speedup 8.79x
+[ok]   stock-static threads=8 (1 check runs)
+[bench] stock-static threads=8: median 2.1009 s, speedup 12.14x
+[ok]   stock-static threads=16 (1 check runs)
+[bench] stock-static threads=16: median 1.5389 s, speedup 16.57x
+[ok]   stock-static threads=32 (1 check runs)
+[bench] stock-static threads=32: median 1.3218 s, speedup 19.29x
+[ok]   stock-static threads=64 (1 check runs)
+[bench] stock-static threads=64: median 1.2400 s, speedup 20.56x
+[ok]   stock-static threads=128 (1 check runs)
+[bench] stock-static threads=128: median 1.2007 s, speedup 21.23x
+[ok]   stock-dynamic threads=1 (1 check runs)
+[bench] stock-dynamic threads=1: median 8.3659 s, speedup 3.05x
+[ok]   stock-dynamic threads=2 (1 check runs)
+[bench] stock-dynamic threads=2: median 4.8143 s, speedup 5.30x
+[ok]   stock-dynamic threads=4 (1 check runs)
+[bench] stock-dynamic threads=4: median 3.0259 s, speedup 8.43x
+[ok]   stock-dynamic threads=8 (1 check runs)
+[bench] stock-dynamic threads=8: median 2.0124 s, speedup 12.67x
+[ok]   stock-dynamic threads=16 (1 check runs)
+[bench] stock-dynamic threads=16: median 1.4919 s, speedup 17.09x
+[ok]   stock-dynamic threads=32 (1 check runs)
+[bench] stock-dynamic threads=32: median 1.2788 s, speedup 19.94x
+[ok]   stock-dynamic threads=64 (1 check runs)
+[bench] stock-dynamic threads=64: median 1.1969 s, speedup 21.30x
+[ok]   stock-dynamic threads=128 (1 check runs)
+[bench] stock-dynamic threads=128: median 1.1320 s, speedup 22.52x
+[ok]   stock-window threads=1 (1 check runs)
+[bench] stock-window threads=1: median 6.0656 s, speedup 4.20x
+[ok]   stock-window threads=2 (1 check runs)
+[bench] stock-window threads=2: median 3.1564 s, speedup 8.08x
+[ok]   stock-window threads=4 (1 check runs)
+[bench] stock-window threads=4: median 1.8464 s, speedup 13.81x
+[ok]   stock-window threads=8 (1 check runs)
+[bench] stock-window threads=8: median 1.2249 s, speedup 20.81x
+[ok]   stock-window threads=16 (1 check runs)
+[bench] stock-window threads=16: median 0.7929 s, speedup 32.15x
+[ok]   stock-window threads=32 (1 check runs)
+[bench] stock-window threads=32: median 0.4594 s, speedup 55.50x
+[ok]   stock-window threads=64 (1 check runs)
+[bench] stock-window threads=64: median 0.3972 s, speedup 64.19x
+[ok]   stock-window threads=128 (1 check runs)
+[bench] stock-window threads=128: median 0.4893 s, speedup 52.11x
+[ok]   stock-window-pin threads=1 (1 check runs)
+[bench] stock-window-pin threads=1: median 6.3037 s, speedup 4.04x
+[ok]   stock-window-pin threads=2 (1 check runs)
+[bench] stock-window-pin threads=2: median 3.2770 s, speedup 7.78x
+[ok]   stock-window-pin threads=4 (1 check runs)
+[bench] stock-window-pin threads=4: median 1.8622 s, speedup 13.69x
+[ok]   stock-window-pin threads=8 (1 check runs)
+[bench] stock-window-pin threads=8: median 1.2333 s, speedup 20.67x
+[ok]   stock-window-pin threads=16 (1 check runs)
+[bench] stock-window-pin threads=16: median 0.9165 s, speedup 27.82x
+[ok]   stock-window-pin threads=32 (1 check runs)
+[bench] stock-window-pin threads=32: median 0.5826 s, speedup 43.77x
+[ok]   stock-window-pin threads=64 (1 check runs)
+[bench] stock-window-pin threads=64: median 0.4265 s, speedup 59.78x
+[ok]   stock-window-pin threads=128 (1 check runs)
+[bench] stock-window-pin threads=128: median 0.4887 s, speedup 52.17x
+
+rule        engine          thr    median_s      min_s   stddev_s     Mev/s  speedup    eff      trades  check
+price-time  seq               1     25.4961    25.3590     0.1939      3.92     1.00   1.00     1805293  ref
+price-time  stock-static      1      8.3366     8.3352     0.0020     12.00     3.06   3.06     1805293  OK
+price-time  stock-static      2      4.8492     4.8445     0.0067     20.62     5.26   2.63     1805293  OK
+price-time  stock-static      4      2.9013     2.8965     0.0067     34.47     8.79   2.20     1805293  OK
+price-time  stock-static      8      2.1009     2.0288     0.1020     47.60    12.14   1.52     1805293  OK
+price-time  stock-static     16      1.5389     1.5006     0.0541     64.98    16.57   1.04     1805293  OK
+price-time  stock-static     32      1.3218     1.2804     0.0586     75.65    19.29   0.60     1805293  OK
+price-time  stock-static     64      1.2400     1.2157     0.0343     80.65    20.56   0.32     1805293  OK
+price-time  stock-static    128      1.2007     1.1772     0.0332     83.29    21.23   0.17     1805293  OK
+price-time  stock-dynamic     1      8.3659     8.3643     0.0023     11.95     3.05   3.05     1805293  OK
+price-time  stock-dynamic     2      4.8143     4.8139     0.0005     20.77     5.30   2.65     1805293  OK
+price-time  stock-dynamic     4      3.0259     3.0252     0.0010     33.05     8.43   2.11     1805293  OK
+price-time  stock-dynamic     8      2.0124     1.9869     0.0360     49.69    12.67   1.58     1805293  OK
+price-time  stock-dynamic    16      1.4919     1.4859     0.0086     67.03    17.09   1.07     1805293  OK
+price-time  stock-dynamic    32      1.2788     1.2785     0.0005     78.20    19.94   0.62     1805293  OK
+price-time  stock-dynamic    64      1.1969     1.1951     0.0025     83.55    21.30   0.33     1805293  OK
+price-time  stock-dynamic   128      1.1320     1.1292     0.0040     88.34    22.52   0.18     1805293  OK
+price-time  stock-window      1      6.0656     6.0587     0.0097     16.49     4.20   4.20     1805293  OK
+price-time  stock-window      2      3.1564     3.1347     0.0307     31.68     8.08   4.04     1805293  OK
+price-time  stock-window      4      1.8464     1.7834     0.0892     54.16    13.81   3.45     1805293  OK
+price-time  stock-window      8      1.2249     1.2159     0.0127     81.64    20.81   2.60     1805293  OK
+price-time  stock-window     16      0.7929     0.6854     0.1521    126.12    32.15   2.01     1805293  OK
+price-time  stock-window     32      0.4594     0.4450     0.0202    217.70    55.50   1.73     1805293  OK
+price-time  stock-window     64      0.3972     0.3812     0.0227    251.77    64.19   1.00     1805293  OK
+price-time  stock-window    128      0.4893     0.4726     0.0236    204.37    52.11   0.41     1805293  OK
+price-time  stock-window-pin    1      6.3037     6.2834     0.0288     15.86     4.04   4.04     1805293  OK
+price-time  stock-window-pin    2      3.2770     3.2687     0.0118     30.52     7.78   3.89     1805293  OK
+price-time  stock-window-pin    4      1.8622     1.8581     0.0059     53.70    13.69   3.42     1805293  OK
+price-time  stock-window-pin    8      1.2333     1.2313     0.0029     81.08    20.67   2.58     1805293  OK
+price-time  stock-window-pin   16      0.9165     0.9162     0.0003    109.12    27.82   1.74     1805293  OK
+price-time  stock-window-pin   32      0.5826     0.5800     0.0037    171.65    43.77   1.37     1805293  OK
+price-time  stock-window-pin   64      0.4265     0.4261     0.0005    234.46    59.78   0.93     1805293  OK
+price-time  stock-window-pin  128      0.4887     0.4831     0.0079    204.62    52.17   0.41     1805293  OK
+
+phase breakdown (median over reps):
+  price-time  stock-window      1   partition 0.9476  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 5.1084  merge 0.0090  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  price-time  stock-window      2   partition 0.5837  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 2.5639  merge 0.0080  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  price-time  stock-window      4   partition 0.4384  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 1.3987  merge 0.0084  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  price-time  stock-window      8   partition 0.4956  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 0.7219  merge 0.0062  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  price-time  stock-window     16   partition 0.4193  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 0.3650  merge 0.0069  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  price-time  stock-window     32   partition 0.2635  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 0.1873  merge 0.0060  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  price-time  stock-window     64   partition 0.2750  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 0.1118  merge 0.0057  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  price-time  stock-window    128   partition 0.3469  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 0.1250  merge 0.0078  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  price-time  stock-window-pin    1   partition 0.9648  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 5.3288  merge 0.0094  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  price-time  stock-window-pin    2   partition 0.6752  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 2.5927  merge 0.0082  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  price-time  stock-window-pin    4   partition 0.5595  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 1.2938  merge 0.0080  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  price-time  stock-window-pin    8   partition 0.5526  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 0.6716  merge 0.0080  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  price-time  stock-window-pin   16   partition 0.5383  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 0.3691  merge 0.0077  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  price-time  stock-window-pin   32   partition 0.3700  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 0.2040  merge 0.0065  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  price-time  stock-window-pin   64   partition 0.2991  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 0.1178  merge 0.0059  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+  price-time  stock-window-pin  128   partition 0.3538  big 0.0000  build 0.0000  inline 0.0000  parallel 0.0000  barrier 0.0000  small 0.1217  merge 0.0058  big_stocks 0  windows 0  parallel_windows 0.0%  barriers 0  fallback_stocks 0
+
+wrote results/delta/first100m_pt.csv
+
+RESULT: OK
